@@ -23,13 +23,19 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.1.1'
 
       - name: Build mod
         run: |
-          mkdir project
+          mkdir -p project
           unzip -q *.zip -d project
-          cd project
-          find . -name build.gradle -print
+          BUILD_FILE=$(find "$GITHUB_WORKSPACE/project" -name build.gradle -print -quit)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "build.gradle not found"
+            exit 1
+          fi
+          cd "$(dirname "$BUILD_FILE")"
           gradle build
 
       - name: Upload JAR
